@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>Xóa logo Gemini</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { width: 290px; margin: 0; padding: 16px; font: 14px/1.45 system-ui, sans-serif; }
+  h1 { font-size: 16px; margin: 0 0 12px; }
+  label { display: flex; gap: 10px; align-items: center; padding: 8px 0; cursor: pointer; }
+  input { width: 18px; height: 18px; margin: 0; }
+  p { margin: 10px 0 0; font-size: 12px; opacity: .75; }
+  button { font: inherit; border: 0; background: none; color: #0969da; cursor: pointer; padding: 0; }
+  #update { width: 100%; padding: 9px; margin: 0 0 8px; border-radius: 6px; background: #1a7f37; color: #fff; font-weight: 600; }
+  [hidden] { display: none; }
+  footer { display: flex; justify-content: space-between; margin-top: 12px; font-size: 12px; }
+</style>
+<h1>Xóa logo Gemini và nhãn AI</h1>
+<button id="update" hidden></button>
+<label><input type="checkbox" id="down"> Xóa khi tải ảnh xuống</label>
+<label><input type="checkbox" id="up"> Xóa trước khi tải ảnh lên</label>
+<p>Chạy trên flow.google.com và gemini.google.com. Ảnh được xử lý ngay trên máy bạn.</p>
+<footer><span id="version"></span><button id="check">Kiểm tra bản mới</button></footer>
+<script src="release.js"></script><script src="popup.js"></script>
+</html>

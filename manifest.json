@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Xóa logo Gemini - Flow & Gemini",
+  "version": "1.2.0",
+  "description": "Tự xóa logo ngôi sao Gemini và nhãn AI trên ảnh khi tải xuống và trước khi tải lên Google Flow, Gemini. Xử lý ngay trên máy.",
+  "minimum_chrome_version": "111",
+  "permissions": ["storage", "alarms", "notifications"],
+  "host_permissions": [
+    "https://flow.google.com/*",
+    "https://gemini.google.com/*",
+    "https://*.googleusercontent.com/*",
+    "https://flow-content.google/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://flow.google.com/*", "https://gemini.google.com/*"],
+      "js": ["bridge.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_origin_as_fallback": true
+    },
+    {
+      "matches": ["https://flow.google.com/*", "https://gemini.google.com/*"],
+      "js": ["core.js", "zip.js", "page.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true,
+      "match_origin_as_fallback": true
+    }
+  ],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_title": "Xóa logo Gemini", "default_icon": { "16": "icon16.png", "48": "icon48.png" } },
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" }
+}
