@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Xóa logo Gemini - Flow & Gemini",
-  "version": "1.2.0",
-  "description": "Tự xóa logo ngôi sao Gemini và nhãn AI trên ảnh khi tải xuống và trước khi tải lên Google Flow, Gemini. Xử lý ngay trên máy.",
+  "version": "1.3.0",
+  "description": "Xóa logo Gemini và nhãn AI khi tải ảnh xuống (lưu thành JPG) và trước khi tải lên Flow, Gemini. Xử lý ngay trên máy.",
   "minimum_chrome_version": "111",
   "permissions": ["storage", "alarms", "notifications"],
   "host_permissions": [

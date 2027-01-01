@@ -5,7 +5,7 @@ Tự xóa logo ngôi sao Gemini và nhãn "AI" ở góc dưới phải của ả
 - **Tải xuống**: ảnh lưu về máy không còn logo, kể cả ảnh trong file ZIP.
 - **Tải lên**: chọn file, kéo thả hoặc dán ảnh có logo thì logo được xóa trước rồi mới tải lên.
 
-Ảnh không có logo được giữ nguyên, không nén lại. Tên file giữ nguyên.
+Ảnh tải xuống từ Flow và Gemini được lưu thành **JPG** (chất lượng 95%), kể cả ảnh PNG, WebP trong file ZIP. Tên file giữ nguyên, chỉ đổi đuôi thành `.jpg`. Vùng trong suốt thành nền trắng. Ảnh vốn đã là JPG và không có logo thì không bị nén lại. Muốn giữ định dạng gốc, bấm biểu tượng extension và bỏ chọn **Lưu ảnh tải xuống thành JPG**.
 
 ## Cài đặt
 
@@ -14,7 +14,7 @@ Tự xóa logo ngôi sao Gemini và nhãn "AI" ở góc dưới phải của ả
 3. Bấm **Tải tiện ích đã giải nén** và chọn thư mục có chứa file `manifest.json`.
 4. Tải lại (F5) các tab Flow và Gemini đang mở.
 
-Bấm biểu tượng extension để bật hoặc tắt riêng phần tải lên và tải xuống.
+Bấm biểu tượng extension để bật hoặc tắt riêng từng phần: xóa khi tải xuống, xóa trước khi tải lên, lưu thành JPG.
 
 ## Cập nhật
 

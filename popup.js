@@ -1,5 +1,5 @@
-const keys = ['down', 'up'];
-chrome.storage.local.get({ down: true, up: true }).then((s) => {
+const keys = ['down', 'jpg', 'up'];
+chrome.storage.local.get({ down: true, up: true, jpg: true }).then((s) => {
   for (const key of keys) {
     const box = document.getElementById(key);
     box.checked = s[key];

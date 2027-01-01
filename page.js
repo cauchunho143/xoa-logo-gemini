@@ -1,11 +1,11 @@
 // Chạy chung môi trường với trang Flow / Gemini. Xóa logo ở hai chỗ:
 //  - Tải lên: chọn file, kéo thả, dán ảnh -> đưa cho trang ảnh đã sạch.
-//  - Tải xuống: trang bấm link tải -> đổi sang ảnh đã sạch rồi bấm tiếp.
-// Không đụng tới tên file và không gọi chrome.downloads, nên không tranh chỗ với extension đặt tên file.
+//  - Tải xuống: trang bấm link tải -> đổi sang ảnh đã sạch, dạng JPG, rồi bấm tiếp.
+// Chỉ đổi đuôi file khi chuyển sang JPG, không gọi chrome.downloads, nên không tranh chỗ với extension đặt tên file.
 (() => {
   if (window.__xoaLogoGemini) return;
   window.__xoaLogoGemini = true;
-  const { cleanBlob, cleanFile } = XoaLogoGemini;
+  const { cleanBlob, cleanFile, sniff } = XoaLogoGemini;
   const on = (key) => document.documentElement?.dataset['xlg' + key] !== '0'; // bridge.js ghi cài đặt vào đây
 
   // ---------- Thông báo nhỏ ở góc màn hình ----------
@@ -154,26 +154,73 @@
     return /^https:/.test(url) ? direct.catch(() => readViaExtension(url)) : direct;
   }
 
+  const JPG_QUALITY = 0.95;
+  // Trả về ảnh JPG, hoặc null nếu không phải PNG, WebP, JPG (video, GIF...: để nguyên).
+  async function toJpg(blob) {
+    const type = await sniff(blob);
+    if (!type) return null;
+    if (type === 'image/jpeg') return blob; // đã là JPG thì không nén lại
+    const image = await createImageBitmap(blob);
+    try {
+      const canvas = new OffscreenCanvas(image.width, image.height), ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff'; // JPG không có nền trong suốt
+      ctx.fillRect(0, 0, image.width, image.height);
+      ctx.drawImage(image, 0, 0);
+      return await canvas.convertToBlob({ type: 'image/jpeg', quality: JPG_QUALITY });
+    } finally {
+      image.close();
+    }
+  }
+  const jpgName = (name) => (/\.jpe?g$/i.test(name) ? name : `${name.replace(/\.(png|webp)$/i, '') || 'anh'}.jpg`);
+
+  // Xử lý một ảnh tải xuống theo cài đặt. Bước nào lỗi thì giữ ảnh của bước trước.
+  async function prepare(blob, name) {
+    let removed = 0;
+    if (on('Down')) {
+      try {
+        const r = await cleanBlob(blob);
+        blob = r.blob;
+        if (r.spot) removed = 1;
+      } catch (e) { console.warn('[Xóa logo Gemini] Không xóa được logo:', name, e); }
+    }
+    if (on('Jpg')) {
+      try {
+        const jpg = await toJpg(blob);
+        if (jpg) { blob = jpg; name = jpgName(name); }
+      } catch (e) { console.warn('[Xóa logo Gemini] Không chuyển được sang JPG:', name, e); }
+    }
+    return { blob, name, removed };
+  }
+
   async function cleanZip(blob) {
     const files = await XlgZip.read(blob);
-    let removed = 0;
+    const names = new Set(files.map((f) => f.name));
+    let removed = 0, changed = false;
     for (const f of files) {
       if (!/\.(png|jpe?g|webp)$/i.test(f.name)) continue;
-      const r = await cleanBlob(new Blob([f.data])).catch(() => null);
-      if (!r?.spot) continue;
-      f.data = new Uint8Array(await r.blob.arrayBuffer());
-      removed++;
+      const source = new Blob([f.data]), r = await prepare(source, f.name);
+      if (r.blob !== source) f.data = new Uint8Array(await r.blob.arrayBuffer());
+      else if (r.name === f.name) continue;
+      if (r.name !== f.name) { // a.png và a.jpg cùng nằm trong ZIP: không để trùng tên
+        const stem = r.name.replace(/\.jpg$/, '');
+        for (let n = 1; names.has(r.name); n++) r.name = `${stem} (${n}).jpg`;
+        names.add(r.name);
+        f.name = r.name;
+      }
+      removed += r.removed;
+      changed = true;
     }
-    return { blob: removed ? XlgZip.write(files) : blob, removed };
+    return { blob: changed ? XlgZip.write(files) : blob, removed };
   }
 
   const cleanedLinks = new WeakMap(); // link -> địa chỉ đã xử lý
-  const wants = (a) => a instanceof HTMLAnchorElement && a.hasAttribute('download') && on('Down')
+  const wants = (a) => a instanceof HTMLAnchorElement && a.hasAttribute('download') && (on('Down') || on('Jpg'))
     && (/^(blob|data):/.test(a.href) || isGoogleImage(a.href)) && cleanedLinks.get(a) !== a.href;
 
   // go(): bấm lại link sau khi đã xử lý.
   async function cleanLink(a, go) {
-    const original = a.href, name = a.download;
+    const original = a.href;
+    let name = a.download;
     // Phải đọc ngay: trang thu hồi địa chỉ blob liền sau khi bấm.
     const reading = readImage(original);
     let href = original;
@@ -182,11 +229,7 @@
       const isZip = /zip/i.test(blob.type) || /\.zip$/i.test(name);
       let removed = 0;
       if (isZip) ({ blob, removed } = await cleanZip(blob).catch(() => ({ blob, removed: 0 })));
-      else {
-        const r = await cleanBlob(blob).catch((e) => { console.warn('[Xóa logo Gemini] Giữ nguyên ảnh:', e); return { blob, spot: null }; });
-        blob = r.blob;
-        if (r.spot) removed = 1;
-      }
+      else ({ blob, name, removed } = await prepare(blob, name));
       if (removed) say(removed > 1 ? `Đã xóa logo / nhãn AI trên ${removed} ảnh tải xuống` : 'Đã xóa logo / nhãn AI trên ảnh tải xuống');
       // Địa chỉ gốc có thể đã bị thu hồi, nên luôn dùng địa chỉ mới.
       href = URL.createObjectURL(blob);

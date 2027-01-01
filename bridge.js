@@ -1,10 +1,11 @@
 // Cầu nối: đưa cài đặt vào trang, và nhờ phần nền đọc hộ ảnh mà trang không được phép đọc.
-const DEFAULTS = { up: true, down: true };
+const DEFAULTS = { up: true, down: true, jpg: true };
 function show(s) {
   const root = document.documentElement;
   if (!root) return;
   root.dataset.xlgUp = s.up ? '1' : '0';
   root.dataset.xlgDown = s.down ? '1' : '0';
+  root.dataset.xlgJpg = s.jpg ? '1' : '0';
 }
 const refresh = () => chrome.storage.local.get(DEFAULTS).then(show).catch(() => {});
 refresh();
